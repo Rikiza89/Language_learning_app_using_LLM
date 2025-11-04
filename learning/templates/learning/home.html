@@ -1,0 +1,75 @@
+<!-- learning/templates/learning/home.html -->
+{% extends 'learning/base.html' %}
+
+{% block title %}Home - Language Learning Platform{% endblock %}
+
+{% block content %}
+<div class="text-center py-5">
+    <h1 class="display-4 mb-4">
+        <i class="bi bi-translate text-primary"></i>
+        Welcome to LangLearn AI
+    </h1>
+    <p class="lead mb-4">
+        Master new languages with personalized AI-powered exercises
+    </p>
+    
+    <div class="row mt-5">
+        <div class="col-md-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-body text-center">
+                    <i class="bi bi-book display-1 text-primary"></i>
+                    <h5 class="card-title mt-3">📖 Reading</h5>
+                    <p class="card-text">
+                        Improve comprehension with adaptive reading exercises
+                    </p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-body text-center">
+                    <i class="bi bi-headphones display-1 text-success"></i>
+                    <h5 class="card-title mt-3">🔊 Listening</h5>
+                    <p class="card-text">
+                        Enhance listening skills with audio-based content
+                    </p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-body text-center">
+                    <i class="bi bi-mic display-1 text-danger"></i>
+                    <h5 class="card-title mt-3">🗣️ Speaking</h5>
+                    <p class="card-text">
+                        Practice speaking with interactive conversation exercises
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="mt-5">
+        <a href="{% url 'signup' %}" class="btn btn-primary btn-lg me-2">
+            <i class="bi bi-person-plus"></i> Get Started
+        </a>
+        <a href="{% url 'login' %}" class="btn btn-outline-primary btn-lg">
+            <i class="bi bi-box-arrow-in-right"></i> Login
+        </a>
+    </div>
+    
+    <div class="row mt-5">
+        <div class="col-md-8 offset-md-2">
+            <div class="alert alert-info">
+                <h5 class="alert-heading">
+                    <i class="bi bi-cpu"></i> Powered by AI
+                </h5>
+                <p class="mb-0">
+                    Choose between local Ollama (privacy-focused) or online Gemini Flash 2.0 (powerful cloud AI)
+                    for personalized learning experiences.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,86 @@
+<!-- learning/templates/learning/result.html -->
+{% extends 'learning/base.html' %}
+
+{% block title %}Exercise Result{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8 offset-md-2">
+        <!-- Result Header -->
+        <div class="card shadow mb-4">
+            <div class="card-header text-center {% if exercise.score >= 0.8 %}bg-success{% elif exercise.score >= 0.6 %}bg-info{% else %}bg-warning{% endif %} text-white">
+                <h2 class="mb-0">
+                    {% if exercise.score >= 0.9 %}
+                        🌟 Excellent!
+                    {% elif exercise.score >= 0.7 %}
+                        👍 Good Job!
+                    {% elif exercise.score >= 0.5 %}
+                        💪 Keep Practicing!
+                    {% else %}
+                        📚 Room for Improvement!
+                    {% endif %}
+                </h2>
+            </div>
+            <div class="card-body text-center">
+                <h1 class="display-1 mb-3">{{ exercise.score|floatformat:0 }}%</h1>
+                <p class="lead">{{ exercise.feedback }}</p>
+            </div>
+        </div>
+        
+        <!-- Exercise Review -->
+        <div class="card shadow mb-4">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">
+                    <i class="bi bi-clipboard-check"></i> Exercise Review
+                </h5>
+            </div>
+            <div class="card-body">
+                <h6 class="text-muted">Original Exercise:</h6>
+                <div class="bg-light p-3 rounded mb-3">
+                    <pre style="white-space: pre-wrap; font-family: inherit;">{{ exercise.llm_response }}</pre>
+                </div>
+                
+                <h6 class="text-muted">Your Answer:</h6>
+                <div class="bg-light p-3 rounded">
+                    <p>{{ exercise.user_answer }}</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Actions -->
+        <div class="card shadow">
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <a href="{% url 'exercise' exercise.exercise_type %}?generate=1" 
+                       class="btn btn-primary btn-lg">
+                        <i class="bi bi-arrow-clockwise"></i> Try Another 
+                        {% if exercise.exercise_type == 'reading' %}
+                            Reading
+                        {% elif exercise.exercise_type == 'listening' %}
+                            Listening
+                        {% else %}
+                            Speaking
+                        {% endif %}
+                        Exercise
+                    </a>
+                    
+                    <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary btn-lg">
+                        <i class="bi bi-house"></i> Back to Dashboard
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Progress Tip -->
+        <div class="alert alert-info mt-4">
+            <i class="bi bi-info-circle"></i> 
+            <strong>Tip:</strong> 
+            {% if exercise.score < 0.7 %}
+                Review the content and try similar exercises to improve your skills.
+            {% else %}
+                Great work! Keep challenging yourself with more advanced exercises.
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

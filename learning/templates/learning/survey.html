@@ -1,0 +1,137 @@
+<!-- learning/templates/learning/survey.html -->
+{% extends 'learning/base.html' %}
+
+{% block title %}Learning Profile Survey{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow">
+            <div class="card-body">
+                <h2 class="card-title text-center mb-4">
+                    <i class="bi bi-clipboard-check text-primary"></i> 
+                    Tell Us About Your Learning Goals
+                </h2>
+                
+                <p class="text-muted text-center mb-4">
+                    Help us personalize your learning experience
+                </p>
+                
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    <!-- Level -->
+                    <div class="mb-4">
+                        <label class="form-label fw-bold">
+                            {{ form.level.label }}
+                        </label>
+                        <div class="ms-3">
+                            {% for radio in form.level %}
+                                <div class="form-check">
+                                    {{ radio.tag }}
+                                    <label class="form-check-label" for="{{ radio.id_for_label }}">
+                                        {{ radio.choice_label }}
+                                    </label>
+                                </div>
+                            {% endfor %}
+                        </div>
+                        {% if form.level.errors %}
+                            <div class="text-danger">{{ form.level.errors }}</div>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Preferred Language -->
+                    <div class="mb-4">
+                        <label class="form-label fw-bold">
+                            {{ form.preferred_language.label }}
+                        </label>
+                        <div class="ms-3">
+                            {% for radio in form.preferred_language %}
+                                <div class="form-check">
+                                    {{ radio.tag }}
+                                    <label class="form-check-label" for="{{ radio.id_for_label }}">
+                                        {{ radio.choice_label }}
+                                    </label>
+                                </div>
+                            {% endfor %}
+                        </div>
+                        {% if form.preferred_language.errors %}
+                            <div class="text-danger">{{ form.preferred_language.errors }}</div>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Learning Language -->
+                    <div class="mb-4">
+                        <label class="form-label fw-bold">
+                            {{ form.learning_language.label }}
+                        </label>
+                        <div class="ms-3">
+                            {% for radio in form.learning_language %}
+                                <div class="form-check">
+                                    {{ radio.tag }}
+                                    <label class="form-check-label" for="{{ radio.id_for_label }}">
+                                        {{ radio.choice_label }}
+                                    </label>
+                                </div>
+                            {% endfor %}
+                        </div>
+                        {% if form.learning_language.errors %}
+                            <div class="text-danger">{{ form.learning_language.errors }}</div>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Learning Style -->
+                    <div class="mb-4">
+                        <label class="form-label fw-bold">
+                            What's your preferred learning style?
+                        </label>
+                        <div class="ms-3">
+                            {% for radio in form.learning_style %}
+                                <div class="form-check">
+                                    {{ radio.tag }}
+                                    <label class="form-check-label" for="{{ radio.id_for_label }}">
+                                        {{ radio.choice_label }}
+                                    </label>
+                                </div>
+                            {% endfor %}
+                        </div>
+                        {% if form.learning_style.errors %}
+                            <div class="text-danger">{{ form.learning_style.errors }}</div>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Goals -->
+                    <div class="mb-4">
+                        <label for="{{ form.goals.id_for_label }}" class="form-label fw-bold">
+                            {{ form.goals.label }}
+                        </label>
+                        {{ form.goals }}
+                        {% if form.goals.errors %}
+                            <div class="text-danger">{{ form.goals.errors }}</div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="bi bi-check-circle"></i> Save Profile & Continue
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    textarea {
+        width: 100%;
+        padding: 0.5rem;
+        border: 1px solid #ced4da;
+        border-radius: 0.25rem;
+        font-family: inherit;
+    }
+    .form-check-input {
+        margin-top: 0.3rem;
+    }
+</style>
+{% endblock %}

@@ -1,0 +1,250 @@
+<!-- learning/templates/learning/dashboard.html -->
+{% extends 'learning/base.html' %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block extra_css %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col">
+        <h1 class="display-5">
+            <i class="bi bi-grid text-primary"></i> Dashboard
+        </h1>
+        <p class="text-muted">Welcome back, {{ user.username }}!</p>
+    </div>
+</div>
+
+<!-- Progress Overview -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card text-white bg-primary shadow">
+            <div class="card-body">
+                <h6 class="card-title">Overall Progress</h6>
+                <h2 class="mb-0">{{ progress_summary.overall_progress|floatformat:0 }}%</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-white bg-success shadow">
+            <div class="card-body">
+                <h6 class="card-title">Total Exercises</h6>
+                <h2 class="mb-0">{{ progress_summary.total_exercises }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-white bg-info shadow">
+            <div class="card-body">
+                <h6 class="card-title">Learning Level</h6>
+                <h2 class="mb-0">{{ profile.get_level_display }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-white bg-warning shadow">
+            <div class="card-body">
+                <h6 class="card-title">AI Model</h6>
+                <h2 class="mb-0">{{ profile.get_llm_mode_display|truncatewords:2 }}</h2>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Exercise Types -->
+<div class="row mb-4">
+    <div class="col-md-4">
+        <div class="card shadow h-100">
+            <div class="card-body text-center">
+                <h3 class="text-primary">🧾 Reading</h3>
+                <p class="display-4">{{ progress_summary.exercises_by_type.reading }}</p>
+                <p class="text-muted">Completed</p>
+                <p class="mb-2">
+                    <strong>Average Score:</strong> 
+                    {{ progress_summary.average_scores.reading|floatformat:0 }}%
+                </p>
+                <a href="{% url 'exercise' 'reading' %}?generate=1" class="btn btn-primary">
+                    New Exercise
+                </a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card shadow h-100">
+            <div class="card-body text-center">
+                <h3 class="text-success">🔊 Listening</h3>
+                <p class="display-4">{{ progress_summary.exercises_by_type.listening }}</p>
+                <p class="text-muted">Completed</p>
+                <p class="mb-2">
+                    <strong>Average Score:</strong> 
+                    {{ progress_summary.average_scores.listening|floatformat:0 }}%
+                </p>
+                <a href="{% url 'exercise' 'listening' %}?generate=1" class="btn btn-success">
+                    New Exercise
+                </a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card shadow h-100">
+            <div class="card-body text-center">
+                <h3 class="text-danger">🗣️ Speaking</h3>
+                <p class="display-4">{{ progress_summary.exercises_by_type.speaking }}</p>
+                <p class="text-muted">Completed</p>
+                <p class="mb-2">
+                    <strong>Average Score:</strong> 
+                    {{ progress_summary.average_scores.speaking|floatformat:0 }}%
+                </p>
+                <a href="{% url 'exercise' 'speaking' %}?generate=1" class="btn btn-danger">
+                    New Exercise
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Progress Chart -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card shadow">
+            <div class="card-body">
+                <h5 class="card-title">
+                    <i class="bi bi-graph-up"></i> Progress Over Time
+                </h5>
+                <canvas id="progressChart" height="80"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Exercises -->
+<div class="row">
+    <div class="col-12">
+        <div class="card shadow">
+            <div class="card-body">
+                <h5 class="card-title">
+                    <i class="bi bi-clock-history"></i> Recent Exercises
+                </h5>
+                
+                {% if recent_exercises %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Type</th>
+                                    <th>Status</th>
+                                    <th>Score</th>
+                                    <th>Date</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for exercise in recent_exercises %}
+                                    <tr>
+                                        <td>
+                                            {% if exercise.exercise_type == 'reading' %}
+                                                🧾 Reading
+                                            {% elif exercise.exercise_type == 'listening' %}
+                                                🔊 Listening
+                                            {% else %}
+                                                🗣️ Speaking
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            {% if exercise.completed %}
+                                                <span class="badge bg-success">Completed</span>
+                                            {% else %}
+                                                <span class="badge bg-warning">In Progress</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            {% if exercise.completed %}
+                                                {{ exercise.score|floatformat:0 }}%
+                                            {% else %}
+                                                -
+                                            {% endif %}
+                                        </td>
+                                        <td>{{ exercise.date_created|date:"M d, Y" }}</td>
+                                        <td>
+                                            {% if exercise.completed %}
+                                                <a href="{% url 'exercise_result' exercise.id %}" 
+                                                   class="btn btn-sm btn-info">
+                                                    <i class="bi bi-eye"></i> View
+                                                </a>
+                                            {% else %}
+                                                <a href="{% url 'exercise_detail' exercise.id %}" 
+                                                   class="btn btn-sm btn-primary">
+                                                    <i class="bi bi-play"></i> Continue
+                                                </a>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <p class="text-muted">No exercises yet. Start learning!</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Progress Chart
+    const progressData = {{ progress_summary.progress_data|safe }};
+    
+    if (progressData && progressData.length > 0) {
+        const ctx = document.getElementById('progressChart').getContext('2d');
+        
+        // Prepare data for chart
+        const labels = progressData.reverse().map(p => {
+            const date = new Date(p.timestamp);
+            return date.toLocaleDateString();
+        });
+        
+        const scores = progressData.map(p => (p.value * 100).toFixed(0));
+        
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Exercise Score (%)',
+                    data: scores,
+                    borderColor: 'rgb(13, 110, 253)',
+                    backgroundColor: 'rgba(13, 110, 253, 0.1)',
+                    tension: 0.3,
+                    fill: true
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                plugins: {
+                    legend: {
+                        display: true,
+                        position: 'top'
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 100,
+                        ticks: {
+                            callback: function(value) {
+                                return value + '%';
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    }
+</script>
+{% endblock %}

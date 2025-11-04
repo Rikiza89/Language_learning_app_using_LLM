@@ -1,0 +1,159 @@
+<!-- learning/templates/learning/exercise.html -->
+{% extends 'learning/base.html' %}
+
+{% block title %}Exercise - {{ exercise.get_exercise_type_display }}{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8 offset-md-2">
+        <!-- Exercise Header -->
+        <div class="card shadow mb-4">
+            <div class="card-header bg-primary text-white">
+                <h3 class="mb-0">
+                    {% if exercise.exercise_type == 'reading' %}
+                        🧾 Reading Comprehension
+                    {% elif exercise.exercise_type == 'listening' %}
+                        🔊 Listening Comprehension
+                    {% else %}
+                        🗣️ Speaking Practice
+                    {% endif %}
+                </h3>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-info">
+                    <i class="bi bi-info-circle"></i> 
+                    <strong>Instructions:</strong> {{ instructions }}
+                </div>
+                
+                <!-- Exercise Content -->
+                <div class="exercise-content bg-light p-4 rounded mb-4">
+                    <pre style="white-space: pre-wrap; font-family: inherit;">{{ exercise.llm_response }}</pre>
+                </div>
+                
+                <!-- Answer Form -->
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    <div class="mb-3">
+                        <label for="{{ form.answer.id_for_label }}" class="form-label fw-bold">
+                            {{ form.answer.label }}
+                        </label>
+                        {{ form.answer }}
+                        {% if form.answer.errors %}
+                            <div class="text-danger">{{ form.answer.errors }}</div>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Speaking Exercise: Speech Recognition -->
+                    {% if exercise.exercise_type == 'speaking' %}
+                        <div class="mb-3">
+                            <button type="button" class="btn btn-danger" id="micButton">
+                                <i class="bi bi-mic-fill"></i> Use Microphone
+                            </button>
+                            <small class="text-muted d-block mt-2">
+                                Click to record your answer (works in Chrome and Edge)
+                            </small>
+                        </div>
+                    {% endif %}
+                    
+                    <div class="d-flex justify-content-between">
+                        <button type="submit" class="btn btn-success btn-lg">
+                            <i class="bi bi-check-circle"></i> Submit Answer
+                        </button>
+                        
+                        <a href="{% url 'exercise' exercise.exercise_type %}?generate=1" 
+                           class="btn btn-outline-primary">
+                            <i class="bi bi-arrow-clockwise"></i> New Exercise
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        <!-- Helpful Tips -->
+        <div class="card shadow">
+            <div class="card-body">
+                <h5 class="card-title">
+                    <i class="bi bi-lightbulb text-warning"></i> Tips
+                </h5>
+                <ul class="mb-0">
+                    {% if exercise.exercise_type == 'reading' %}
+                        <li>Read the text carefully before answering</li>
+                        <li>Look for key words in the questions</li>
+                        <li>Answer in complete sentences when possible</li>
+                    {% elif exercise.exercise_type == 'listening' %}
+                        <li>Read the script multiple times</li>
+                        <li>Pay attention to context clues</li>
+                        <li>Consider the speaker's tone and intent</li>
+                    {% else %}
+                        <li>Practice pronunciation before recording</li>
+                        <li>Speak clearly and at a natural pace</li>
+                        <li>Express your ideas confidently</li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+{% if exercise.exercise_type == 'speaking' %}
+<script>
+    // Speech Recognition for Speaking Exercises
+    const micButton = document.getElementById('micButton');
+    const answerTextarea = document.getElementById('id_answer');
+    
+    if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        const recognition = new SpeechRecognition();
+        
+        recognition.continuous = false;
+        recognition.interimResults = false;
+        recognition.lang = '{{ exercise.user.profile.learning_language }}' === 'ja' ? 'ja-JP' : 'en-US';
+        
+        let isRecording = false;
+        
+        micButton.addEventListener('click', function() {
+            if (!isRecording) {
+                recognition.start();
+                micButton.innerHTML = '<i class="bi bi-stop-circle"></i> Stop Recording';
+                micButton.classList.remove('btn-danger');
+                micButton.classList.add('btn-warning');
+                isRecording = true;
+            } else {
+                recognition.stop();
+                micButton.innerHTML = '<i class="bi bi-mic-fill"></i> Use Microphone';
+                micButton.classList.remove('btn-warning');
+                micButton.classList.add('btn-danger');
+                isRecording = false;
+            }
+        });
+        
+        recognition.onresult = function(event) {
+            const transcript = event.results[0][0].transcript;
+            answerTextarea.value = transcript;
+            
+            micButton.innerHTML = '<i class="bi bi-mic-fill"></i> Use Microphone';
+            micButton.classList.remove('btn-warning');
+            micButton.classList.add('btn-danger');
+            isRecording = false;
+        };
+        
+        recognition.onerror = function(event) {
+            console.error('Speech recognition error:', event.error);
+            alert('Speech recognition error: ' + event.error);
+            
+            micButton.innerHTML = '<i class="bi bi-mic-fill"></i> Use Microphone';
+            micButton.classList.remove('btn-warning');
+            micButton.classList.add('btn-danger');
+            isRecording = false;
+        };
+        
+    } else {
+        micButton.disabled = true;
+        micButton.innerHTML = '<i class="bi bi-mic-mute"></i> Not Supported';
+    }
+</script>
+{% endif %}
+{% endblock %}

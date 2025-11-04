@@ -1,0 +1,146 @@
+<!-- learning/templates/learning/settings.html -->
+{% extends 'learning/base.html' %}
+
+{% block title %}Settings{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8 offset-md-2">
+        <div class="card shadow">
+            <div class="card-header bg-primary text-white">
+                <h3 class="mb-0">
+                    <i class="bi bi-gear"></i> Settings
+                </h3>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    <!-- Level -->
+                    <div class="mb-4">
+                        <label for="{{ form.level.id_for_label }}" class="form-label fw-bold">
+                            {{ form.level.label }}
+                        </label>
+                        {{ form.level }}
+                        {% if form.level.errors %}
+                            <div class="text-danger">{{ form.level.errors }}</div>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Goals -->
+                    <div class="mb-4">
+                        <label for="{{ form.goals.id_for_label }}" class="form-label fw-bold">
+                            {{ form.goals.label }}
+                        </label>
+                        {{ form.goals }}
+                        {% if form.goals.errors %}
+                            <div class="text-danger">{{ form.goals.errors }}</div>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Preferred Language -->
+                    <div class="mb-4">
+                        <label for="{{ form.preferred_language.id_for_label }}" class="form-label fw-bold">
+                            {{ form.preferred_language.label }}
+                        </label>
+                        {{ form.preferred_language }}
+                        {% if form.preferred_language.errors %}
+                            <div class="text-danger">{{ form.preferred_language.errors }}</div>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Learning Language -->
+                    <div class="mb-4">
+                        <label for="{{ form.learning_language.id_for_label }}" class="form-label fw-bold">
+                            {{ form.learning_language.label }}
+                        </label>
+                        {{ form.learning_language }}
+                        {% if form.learning_language.errors %}
+                            <div class="text-danger">{{ form.learning_language.errors }}</div>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Learning Style -->
+                    <div class="mb-4">
+                        <label for="{{ form.learning_style.id_for_label }}" class="form-label fw-bold">
+                            {{ form.learning_style.label }}
+                        </label>
+                        {{ form.learning_style }}
+                        {% if form.learning_style.errors %}
+                            <div class="text-danger">{{ form.learning_style.errors }}</div>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- LLM Mode -->
+                    <div class="mb-4">
+                        <label for="{{ form.llm_mode.id_for_label }}" class="form-label fw-bold">
+                            {{ form.llm_mode.label }}
+                        </label>
+                        {{ form.llm_mode }}
+                        <small class="form-text text-muted d-block mt-2">
+                            <strong>Local (Ollama):</strong> Privacy-focused, runs on your computer
+                            <br>
+                            <strong>Online (Gemini Flash 2.0):</strong> More powerful, cloud-based
+                        </small>
+                        {% if form.llm_mode.errors %}
+                            <div class="text-danger">{{ form.llm_mode.errors }}</div>
+                        {% endif %}
+                    </div>
+                    
+                    <hr>
+                    
+                    <!-- Current Progress -->
+                    <div class="mb-4">
+                        <h5 class="text-muted">Your Progress</h5>
+                        <div class="progress" style="height: 30px;">
+                            <div class="progress-bar bg-success" 
+                                 role="progressbar" 
+                                 style="width: {{ profile.progress_score }}%">
+                                {{ profile.progress_score|floatformat:0 }}%
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Submit Button -->
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="bi bi-check-circle"></i> Save Settings
+                        </button>
+                        <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary">
+                            <i class="bi bi-arrow-left"></i> Back to Dashboard
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        <!-- Account Info -->
+        <div class="card shadow mt-4">
+            <div class="card-body">
+                <h5 class="card-title">
+                    <i class="bi bi-person-circle"></i> Account Information
+                </h5>
+                <p class="mb-1">
+                    <strong>Username:</strong> {{ user.username }}
+                </p>
+                <p class="mb-1">
+                    <strong>Email:</strong> {{ user.email }}
+                </p>
+                <p class="mb-0">
+                    <strong>Member Since:</strong> {{ user.date_joined|date:"F Y" }}
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    select, textarea {
+        width: 100%;
+        padding: 0.5rem;
+        border: 1px solid #ced4da;
+        border-radius: 0.25rem;
+        font-family: inherit;
+    }
+</style>
+{% endblock %}
